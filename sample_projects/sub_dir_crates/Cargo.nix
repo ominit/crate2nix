@@ -1855,12 +1855,16 @@ rec {
       `crateCargoProfileSettings`) that apply to all kinds of crates.
       `profileSettings` are the settings of the whole profile, for cargo's
       default of `strip` (only with `cargoProfileDefaults = true`).
+
+      `rustflags` go where cargo puts them: after `opt-level` and `debug`,
+      before `debug-assertions` and `overflow-checks`.
     */
     cargoProfileRustcOpts =
       { settings, profileSettings }:
       let
         onOff = value: if value then "on" else "off";
         debug = settings.debug or null;
+        rustflags = settings.rustflags or [ ];
         # Like cargo, strip debug info if no crate has any.
         debugOff = lib.all (settings: !(cargoDebugIsOn (settings.debug or false))) (
           [
@@ -1880,6 +1884,9 @@ rec {
           else
             value;
       in
+      assert lib.assertMsg (
+        builtins.isList rustflags && builtins.all builtins.isString rustflags
+      ) "crate2nix: the `rustflags` of a cargo profile must be a list of strings";
       lib.optional (settings ? opt-level) "-C opt-level=${toString settings.opt-level}"
       ++
         lib.optional (debug != null)
@@ -1891,6 +1898,7 @@ rec {
             else
               toString debug
           }"
+      ++ rustflags
       ++ lib.optional (
         settings ? debug-assertions
       ) "-C debug-assertions=${onOff settings.debug-assertions}"

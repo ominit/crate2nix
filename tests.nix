@@ -422,7 +422,7 @@ let
     {
       name = "cargo_profiles_not_applied";
       src = ./sample_projects/cargo_profiles;
-      expectedOutput = "main: debug_assertions=false panic=unwind; shared: debug_assertions=false panic=unwind; build script: debug_assertions=false shared=\\[debug_assertions=false panic=unwind\\] PROFILE=release";
+      expectedOutput = "main: debug_assertions=false panic=unwind rustflags=false; shared: debug_assertions=false panic=unwind rustflags=false; build script: debug_assertions=false rustflags=false shared=\\[debug_assertions=false panic=unwind rustflags=false\\] PROFILE=release";
     }
 
     # The `[profile.*]` sections of Cargo.toml: `package."*"` and
@@ -431,7 +431,7 @@ let
       name = "cargo_profiles";
       src = ./sample_projects/cargo_profiles;
       customBuild = "sample_projects/cargo_profiles/test-apply.nix";
-      expectedOutput = "main: debug_assertions=true panic=unwind; shared: debug_assertions=false panic=unwind; build script: debug_assertions=true shared=\\[debug_assertions=false panic=unwind\\] PROFILE=release";
+      expectedOutput = "main: debug_assertions=true panic=unwind rustflags=false; shared: debug_assertions=false panic=unwind rustflags=false; build script: debug_assertions=true rustflags=false shared=\\[debug_assertions=false panic=unwind rustflags=false\\] PROFILE=release";
     }
 
     # `-C lto` from `crateConfig` works with profiles applied without
@@ -440,7 +440,7 @@ let
       name = "cargo_profiles_lto_override";
       src = ./sample_projects/cargo_profiles;
       customBuild = "sample_projects/cargo_profiles/test-lto-override.nix";
-      expectedOutput = "main: debug_assertions=true panic=unwind; shared: debug_assertions=false panic=unwind; build script: debug_assertions=true shared=\\[debug_assertions=false panic=unwind\\] PROFILE=release";
+      expectedOutput = "main: debug_assertions=true panic=unwind rustflags=false; shared: debug_assertions=false panic=unwind rustflags=false; build script: debug_assertions=true rustflags=false shared=\\[debug_assertions=false panic=unwind rustflags=false\\] PROFILE=release";
     }
 
     # A custom profile with `panic = "abort"` and LTO: the crate needed by the
@@ -449,7 +449,7 @@ let
       name = "cargo_profiles_release_abort";
       src = ./sample_projects/cargo_profiles;
       customBuild = "sample_projects/cargo_profiles/test-release-abort.nix";
-      expectedOutput = "main: debug_assertions=true panic=abort; shared: debug_assertions=false panic=abort; build script: debug_assertions=true shared=\\[debug_assertions=false panic=unwind\\] PROFILE=release";
+      expectedOutput = "main: debug_assertions=true panic=abort rustflags=false; shared: debug_assertions=false panic=abort rustflags=false; build script: debug_assertions=true rustflags=false shared=\\[debug_assertions=false panic=unwind rustflags=false\\] PROFILE=release";
       expectedTestOutputs = [ "test tests::unwinds - should panic ... ok" ];
     }
 
@@ -457,14 +457,21 @@ let
       name = "cargo_profiles_dev";
       src = ./sample_projects/cargo_profiles;
       customBuild = "sample_projects/cargo_profiles/test-dev.nix";
-      expectedOutput = "main: debug_assertions=true panic=unwind; shared: debug_assertions=true panic=unwind; build script: debug_assertions=true shared=\\[debug_assertions=true panic=unwind\\] PROFILE=debug";
+      expectedOutput = "main: debug_assertions=true panic=unwind rustflags=false; shared: debug_assertions=true panic=unwind rustflags=false; build script: debug_assertions=true rustflags=false shared=\\[debug_assertions=true panic=unwind rustflags=false\\] PROFILE=debug";
     }
 
     {
       name = "cargo_profiles_from_nix";
       src = ./sample_projects/cargo_profiles;
       customBuild = "sample_projects/cargo_profiles/test-cargo-profiles.nix";
-      expectedOutput = "main: debug_assertions=true panic=unwind; shared: debug_assertions=true panic=unwind; build script: debug_assertions=true shared=\\[debug_assertions=true panic=unwind\\] PROFILE=release";
+      expectedOutput = "main: debug_assertions=true panic=unwind rustflags=false; shared: debug_assertions=true panic=unwind rustflags=false; build script: debug_assertions=true rustflags=false shared=\\[debug_assertions=true panic=unwind rustflags=false\\] PROFILE=release";
+    }
+
+    {
+      name = "cargo_profiles_rustflags";
+      src = ./sample_projects/cargo_profiles;
+      customBuild = "sample_projects/cargo_profiles/test-rustflags.nix";
+      expectedOutput = "main: debug_assertions=true panic=unwind rustflags=true; shared: debug_assertions=false panic=unwind rustflags=false; build script: debug_assertions=true rustflags=true shared=\\[debug_assertions=false panic=unwind rustflags=false\\] PROFILE=release";
     }
 
     # An explicit `crateConfig` argument takes the place of crate-config.nix.

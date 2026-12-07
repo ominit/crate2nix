@@ -60,6 +60,11 @@ description: A list of all major changes per version.
 
 ### New features
 
+* Cargo profiles: the `rustflags` of a profile (cargo's unstable
+  `profile-rustflags`), including those of `package.<name>`, `package."*"` and
+  `build-override`, are added to the `rustc` flags when profiles apply. Before,
+  they were silently ignored. See
+  [Cargo profiles](/crate2nix/30_building/60_profiles/#settings).
 * crate2nix's `buildRustCrate`: build scripts can get
   `CARGO_CFG_TARGET_HAS_ATOMIC` and `CARGO_CFG_TARGET_FEATURE` like with
   cargo, from `rustc --print cfg` for the target with the crate's
